@@ -31,15 +31,21 @@ const config: CapacitorConfig = {
       }
     : {}),
   plugins: {
-    // Route fetch/XHR through native networking: avoids CORS between
-    // capacitor://localhost and the API origin, and keeps the better-auth
-    // session cookie in the native cookie store (WKWebView would otherwise
-    // treat it as a blocked third-party cookie).
+    // Bundled build only: route fetch/XHR through native networking. That
+    // avoids CORS between capacitor://localhost and the API origin, and keeps
+    // the better-auth session cookie in the native cookie store (WKWebView
+    // would otherwise treat it as a blocked third-party cookie).
+    //
+    // Off in live-reload mode: the page and /api/* share the dev server's
+    // origin, so it isn't needed, and CapacitorHttp's GET proxy
+    // (/_capacitor_http_interceptor_) can't intercept an http:// server URL
+    // on iOS, so every absolute-URL GET (e.g. better-auth get-session) fails
+    // with "Load failed".
     CapacitorHttp: {
-      enabled: true,
+      enabled: !liveReloadUrl,
     },
     CapacitorCookies: {
-      enabled: true,
+      enabled: !liveReloadUrl,
     },
   },
 };

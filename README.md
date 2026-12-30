@@ -102,3 +102,14 @@ Live reload on a physical device: run the dev server with `--host`, then
 
 `ios:dev` writes the dev server URL into the native project. Run `ios:build`
 (or `ios:sync`) afterwards so a release build doesn't point at your Mac.
+
+Troubleshooting:
+
+- **Blank white screen in `ios:dev`**: `bun run dev` uses `nuxt dev --no-fork`
+  on purpose. With @nuxt/cli 3.29 on Node 26, the forked dev proxy drops all
+  response headers, including `Content-Type`, so WebKit refuses to run the
+  JavaScript modules.
+- **`cap run` fails with "No application knows how to open URL devices://…"**
+  (Xcode 27 replaced Simulator.app with DeviceHub.app): register it once with
+  `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Xcode*.app/Contents/Applications/DeviceHub.app`,
+  or open DeviceHub once from Finder.
