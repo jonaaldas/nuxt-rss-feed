@@ -29,5 +29,10 @@ export const auth = betterAuth({
   },
   baseURL: betterAuthUrl,
   secret: betterAuthSecret,
-  trustedOrigins: [betterAuthUrl, 'https://rss.alde.dev'],
+  trustedOrigins: [
+    betterAuthUrl,
+    'https://rss.alde.dev',
+    // Origin of the Capacitor iOS app's WebView (see capacitor.config.ts).
+    'capacitor://localhost',
+  ],
 });

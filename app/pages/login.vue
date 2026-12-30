@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { useAuthClient } from "@/lib/auth-client";
 
+const authClient = useAuthClient();
 const email = ref("");
 const password = ref("");
 

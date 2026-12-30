@@ -1,7 +1,8 @@
-import { authClient } from '~/lib/auth-client';
-export type Session = typeof authClient.$Infer.Session;
+import { useAuthClient, type Session } from '~/lib/auth-client';
+export type { Session };
 
 export const useAuthStore = defineStore('auth', () => {
+  const authClient = useAuthClient();
   const session = ref<Session | null>(null);
   const getSession = async () => {
     const { data } = await authClient.getSession();

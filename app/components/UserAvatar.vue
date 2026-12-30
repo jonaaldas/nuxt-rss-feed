@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { authClient } from '@/lib/auth-client';
+import { useAuthClient } from '@/lib/auth-client';
 import SettingsModal from '@/components/settings-modal.vue';
 
+const authClient = useAuthClient();
 const authStore = useAuthStore();
 const { session } = storeToRefs(authStore);
 const router = useRouter();
