@@ -2,6 +2,14 @@ import { ofetch } from 'ofetch';
 import Parser from 'rss-parser';
 
 const parser = new Parser();
+
+const safeHost = (url: string) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return '<invalid url>';
+  }
+};
 export const fetchRssFeed = async (url: string) => {
   try {
     const response = await ofetch(url, {
@@ -24,7 +32,12 @@ export const fetchRssFeed = async (url: string) => {
       lastBuildDate: result.lastBuildDate || new Date().toISOString(),
     };
   } catch (error: any) {
-    console.error(`Failed to fetch RSS feed from ${url}:`, error.message);
+    // Log only the host: private feed URLs often carry access tokens in the
+    // path or query string, and those must never end up in logs.
+    console.error(
+      `Failed to fetch RSS feed from ${safeHost(url)}:`,
+      error.message,
+    );
 
     if (
       error.message?.includes('Unexpected close tag') ||
