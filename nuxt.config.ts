@@ -57,12 +57,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       betterAuthUrl: process.env.NUXT_BETTER_AUTH_URL!,
-      // Origin the client calls for /api/* (tRPC + better-auth).
-      // Empty = same origin (the normal web deployment). The iOS build
-      // (`ios:build`) bakes in the deployed HTTPS API via
-      // NUXT_PUBLIC_API_BASE_URL, because the native app serves its static
-      // client from capacitor://localhost and has no server of its own.
-      // (Read via useApiBaseUrl(), which strips any trailing slash.)
+      // Optional origin override for tRPC and better-auth.
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || '',
     },
     private: {

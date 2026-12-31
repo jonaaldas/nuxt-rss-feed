@@ -1,49 +1,25 @@
 <script setup lang="ts">
-import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Button } from '@/components/ui/button';
 import { useAuthClient } from '@/lib/auth-client';
 
 const authClient = useAuthClient();
-const authStore = useAuthStore();
 const pending = ref(false);
 const message = ref('');
-const googleLogin = registerPlugin<{ signIn(): Promise<{ idToken: string }> }>(
-  'GoogleLogin',
-);
 
 const signInWithGoogle = async () => {
   if (pending.value) return;
   pending.value = true;
   message.value = '';
   try {
-    const native = Capacitor.getPlatform() === 'ios';
     const { error } = await authClient.signIn.social({
       provider: 'google',
       callbackURL: '/dashboard/feed',
-      ...(native
-        ? { idToken: { token: (await googleLogin.signIn()).idToken } }
-        : {}),
     });
     if (error) {
       message.value = 'Google sign-in failed. Please try again.';
-      return;
     }
-    // Web OAuth redirects automatically. On iOS confirm the session cookie first.
-    if (native) {
-      await authStore.getSession();
-      if (!authStore.session) {
-        message.value = 'Could not load your session. Please sign in again.';
-        return;
-      }
-      await navigateTo('/dashboard/feed');
-    }
-  } catch (error) {
-    const code = (error as { code?: string })?.code;
-    if (code === 'CANCELED') return;
-    message.value =
-      code === 'NOT_CONFIGURED'
-        ? 'Google sign-in is not configured for this iOS build.'
-        : 'Unable to sign in. Check your connection and try again.';
+  } catch {
+    message.value = 'Unable to sign in. Check your connection and try again.';
   } finally {
     pending.value = false;
   }

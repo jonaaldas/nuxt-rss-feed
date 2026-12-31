@@ -2,7 +2,15 @@
 
 ## Current goal
 
-Jonathan wants a morning inbox on iPhone and iPad for RSS subscriptions and links he shares from Substack, X and YouTube. This pass covers RSS and Atom article parsing only. He explicitly deferred sign-in work and withdrew the Expo migration idea. Keep Nuxt and Capacitor in place. Read CLAUDE.md for local conventions.
+Jonathan wants a morning inbox on iPhone and iPad for RSS subscriptions and links he shares from Substack, X and YouTube.
+
+## iPhone and iPad
+
+Expo SDK 58 and React Native now replace the Capacitor wrapper. The TypeScript starter in `mobile/` displays “RSS Feed” and keeps the bundle ID `com.aldas.rssfeed`. The working reader, favorites and Google sign-in remain in Nuxt. The previous native Google bridge depended on Capacitor and was removed with it.
+
+From the repository root, run `bun install --cwd mobile` and then `bun run mobile` for Expo Go or `bun run ios:dev` for the simulator. To check the mobile build, run `bun run tsc --noEmit`, `bun run expo install --check` and `bun run expo export --platform ios` inside `mobile/`.
+
+Next, choose the API origin and sign-in flow, connect the native client to Better Auth and tRPC, then port the feed list, article reader and favorites. Verify session persistence and safe areas on both device sizes. The iOS bundle was exported locally. Device testing is still pending.
 
 ## How articles reach the reader
 
@@ -32,7 +40,3 @@ Nine tests in `tests/rss.test.ts` use synthetic XML and a loopback HTTP server. 
 1. With a configured development account and PostgreSQL, add a full-content RSS feed and a summary-only Atom feed. Open each article, save a favorite, refresh, then reopen the app and check previews, images, dates and favorites. This authenticated flow and real publisher feeds were not tested in this pass.
 2. Refresh still uses Promise.all across subscriptions. A failed download or parse can prevent updates to healthy feeds. Consider isolating failures and retaining the last good copy per feed.
 3. Refresh replaces each feed's current array. Entries can drop out when publishers rotate their feeds. A durable per-article library, scheduled polling, Share Sheet capture and a unified inbox remain future work. Summary-only feeds only show what the publisher supplies.
-
-## Earlier iOS work
-
-The iOS safe-area and native Google Sign-In changes are in separate commits. The native flow still needs OAuth configuration and end-to-end verification. No credentials belong in this file.

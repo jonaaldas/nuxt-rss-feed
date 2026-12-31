@@ -6,7 +6,7 @@ Guidance for coding agents (Claude Code / Codex in T3 Code) on Jonathan's home M
 
 Jonathan's own RSS reader, built to replace Readwise Reader. One codebase ships as:
 - a **web app** (Nuxt SPA + Nitro API server), and
-- an **iPhone/iPad app** via Capacitor (`ios/`), which bundles the static client and calls the deployed API.
+- an **iPhone/iPad starter** using Expo and React Native (`mobile/`).
 
 ## Agent rules
 
@@ -24,7 +24,7 @@ Jonathan's own RSS reader, built to replace Readwise Reader. One codebase ships 
 - API: tRPC 11 via `trpc-nuxt` (`/api/trpc`) + better-auth (`/api/auth/*`; Google OAuth, email/password enabled server-side)
 - DB: PostgreSQL with Drizzle ORM (`postgres` driver). Cache: Nitro storage (Redis in production, `./cache` on disk in dev)
 - UI: Tailwind CSS v4, shadcn-vue (Reka UI), lucide icons
-- Native: Capacitor 9 (iOS, Swift Package Manager, iPhone + iPad, iOS 16+)
+- Native: Expo SDK 58, React Native, TypeScript (iPhone + iPad)
 - Package manager: **bun** (`bun.lock`)
 
 ## Layout
@@ -33,7 +33,7 @@ Jonathan's own RSS reader, built to replace Readwise Reader. One codebase ships 
 app/                  Nuxt client (alias @/ → app/)
   components/ui/      shadcn-vue components
   lib/auth-client.ts  useAuthClient(): better-auth client (base URL from runtime config)
-  lib/api-base-url.ts useApiBaseUrl(): '' on web, deployed API origin in the iOS build
+  lib/api-base-url.ts useApiBaseUrl(): optional web API origin override
   plugins/trpc.ts     provides $trpc (e.g. $trpc.rss.rss.query())
   middleware/         session.global.ts loads the session; auth.ts guards dashboard pages
   stores/             Pinia stores (auth, dashboard, favorites)
@@ -43,8 +43,7 @@ server/
   trpc/routers/       _app.ts composes rss.ts + favorites.ts
   database/           schema.ts, migrations/, queries/
   lib/                auth.ts (better-auth), redis.ts (cache helpers), rss.ts (feed fetch/parse)
-capacitor.config.ts   native config (live-reload switch, plugins)
-ios/                  Xcode project (generated config and web assets are gitignored)
+mobile/               Expo app with its own package.json and bun.lock
 ```
 
 ## Commands
@@ -64,22 +63,11 @@ bun run db:migrate:prod                                  # uses NUXT_PRODUCTION_
 - **Keep `--no-fork`** in `dev`. With @nuxt/cli 3.29 on Node 26, the forked dev proxy strips all response headers (no `Content-Type`), so WebKit and browsers refuse the JS modules and the page is blank. `--no-fork` ignores `devServer.port`, so the port is passed explicitly.
 - The `&& docker compose up -d db` part of `dev` never runs (nuxt dev blocks), and `docker-compose.yml` is gitignored and not present on this Mac.
 
-## iOS (Capacitor)
+## iOS (Expo)
 
-| Script | What it does |
-| --- | --- |
-| `bun run ios:dev` | Live reload. Sets `CAP_LIVE_RELOAD_URL` (default `http://localhost:9292`) → `server.url`, then `cap run ios`. Start `bun run dev` first. Add `--target <simulator UDID>` to skip the device prompt. |
-| `bun run ios:build` | `nuxt generate` with `NUXT_PUBLIC_API_BASE_URL` baked in, then `cap sync ios`. |
-| `bun run ios:sync` | `cap sync ios` (re-copies `.output/public`, updates native plugins). |
-
-- In live-reload mode the WebView loads the dev server, so the page and `/api/*` share one origin. The Simulator shares the Mac's network, so `localhost` works. A physical device needs `--host` on the dev server and `CAP_LIVE_RELOAD_URL=http://<mac-lan-ip>:9292`.
-- **CapacitorHttp/CapacitorCookies are only for the bundled build** (`enabled: !liveReloadUrl` in `capacitor.config.ts`). In the bundled build they avoid CORS and third-party-cookie blocking between `capacitor://localhost` and the API. In live reload they break every absolute-URL GET ("Load failed"): their proxy can't intercept an `http://` server URL on iOS. Don't turn them on unconditionally.
-- `ios:dev` writes the dev `server.url` into `ios/App/App/capacitor.config.json`. Run `ios:build` before any release build.
-- Native Google Sign-In uses the Google iOS SDK and Better Auth ID tokens. See README.md for the ignored Google.local.xcconfig settings. Keep Capacitor bridge logging off to avoid exposing tokens.
-- better-auth trusts `capacitor://localhost` (`server/lib/auth.ts`).
-- **Xcode 27** (`/Applications/Xcode-27.3.0.app`) has no Simulator.app; it uses DeviceHub.app. If `cap run` fails with "No application knows how to open URL devices://…", register it once: `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Xcode-27.3.0.app/Contents/Applications/DeviceHub.app`
-- Simulators: iPhone 18 Pro, iPad Pro 13-inch (M5), etc. (iOS 27.3). Useful commands: `xcrun simctl list devices booted`, `xcrun simctl launch --terminate-running-process booted com.aldas.rssfeed`, `xcrun simctl io booted screenshot <file>.png`.
-- **T3 Code Device panel**: simulators run on this home Mac and show up in T3 Code's Device panel. Agents can open and use them with device tools when "Agents can use devices" is on.
+Run `bun install --cwd mobile` once, then `bun run mobile` for Expo Go
+or `bun run ios:dev` for the iOS Simulator. The starter runs independently
+of Nuxt. Feed reading and sign-in are still web-only.
 
 ## Environment
 
@@ -94,8 +82,7 @@ No `.env` exists on the home Mac yet, so the landing/login pages render locally 
 | `NUXT_BETTER_AUTH_SECRET` | better-auth secret |
 | `NUXT_GOOGLE_CLIENT_ID`, `NUXT_GOOGLE_CLIENT_SECRET` | Google sign-in |
 | `NUXT_PRODUCTION_DATABASE_URL_MIGRATIONS` | `db:migrate:prod` only |
-| `NUXT_PUBLIC_API_BASE_URL` | API origin baked into the iOS build (empty on web = same origin) |
-| `CAP_LIVE_RELOAD_URL` | Dev server URL for `ios:dev` |
+| `NUXT_PUBLIC_API_BASE_URL` | Optional web API origin (defaults to same origin) |
 
 ## Servers & deploy
 
@@ -107,7 +94,7 @@ No `.env` exists on the home Mac yet, so the landing/login pages render locally 
 
 ## Open items (ask Jonathan, don't assume)
 
-- **Production API URL is not decided.** `rss.alde.dev` has no DNS record. `ios:build` still defaults to it, so pass `NUXT_PUBLIC_API_BASE_URL` explicitly once a URL is chosen.
+- The production API URL and native sign-in flow are undecided.
 - Bundle ID (`com.aldas.rssfeed`), app name ("RSS Feed" vs "RSS Reader" vs "Plexo" on the login page), app icon and splash screen are still placeholders/undecided.
 - TestFlight comes later, via an App Store Connect API key + fastlane.
 - Branch `docs/real-readme` (a README rewrite) conflicts with `main`'s README (iOS sections) and still needs a manual merge.

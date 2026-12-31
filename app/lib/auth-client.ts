@@ -11,9 +11,6 @@ let client: AuthClient | undefined;
 /**
  * Shared better-auth client.
  *
- * Web: `apiBaseUrl` is empty, so better-auth uses the page's own origin.
- * Native (Capacitor): `apiBaseUrl` is the deployed HTTPS API.
- *
  * Call it from setup, a plugin or route middleware (it reads runtime config
  * on first use); the instance is cached afterwards.
  */
