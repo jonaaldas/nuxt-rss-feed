@@ -58,8 +58,8 @@ bun run db:generate | db:push | db:migrate | db:studio   # drizzle-kit (uses DAT
 bun run db:migrate:prod                                  # uses NUXT_PRODUCTION_DATABASE_URL_MIGRATIONS
 ```
 
-- No test suite and no lint script. Formatting: Prettier (`.prettierrc`, single quotes, trailing commas).
-- Typecheck: `npx -y -p vue-tsc@3 -p typescript@5.9 vue-tsc --noEmit -p .nuxt/tsconfig.app.json` (run `npx nuxi prepare` first). There are 6 known errors in `server/` files.
+- Run `bun test` for RSS and Atom parsing. No lint script. Formatting: Prettier (`.prettierrc`, single quotes, trailing commas).
+- Typecheck: `npx -y -p vue-tsc@3 -p typescript@5.9 vue-tsc --noEmit -p .nuxt/tsconfig.app.json` (run `npx nuxi prepare` first).
 - **Keep `--no-fork`** in `dev`. With @nuxt/cli 3.29 on Node 26, the forked dev proxy strips all response headers (no `Content-Type`), so WebKit and browsers refuse the JS modules and the page is blank. `--no-fork` ignores `devServer.port`, so the port is passed explicitly.
 - The `&& docker compose up -d db` part of `dev` never runs (nuxt dev blocks), and `docker-compose.yml` is gitignored and not present on this Mac.
 

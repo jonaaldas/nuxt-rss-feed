@@ -1,4 +1,4 @@
-import {
+import type {
   RssFeedSelectSchema,
   FavoriteArticleSelectSchema,
 } from '../database/schema';

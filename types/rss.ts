@@ -11,7 +11,8 @@ export const RssFeedItemSchema = z.object({
   content: z.string(),
   contentEncoded: z.string().optional(),
   contentEncodedSnippet: z.string().optional(),
-  contentSnipper: z.string().optional(),
+  'content:encoded': z.string().optional(),
+  contentSnippet: z.string().optional(),
   creator: z.string(),
   dcCreator: z.string().optional(),
   enclosure: z
@@ -32,17 +33,4 @@ export const RssFeedItemSchema = z.object({
   title: z.string(),
 });
 
-export type RssFeedItem = {
-  content: string;
-  contentEncoded?: string;
-  contentEncodedSnippet?: string;
-  contentSnipper?: string;
-  creator: string;
-  dcCreator?: string;
-  enclosure?: { length: number; type: string; url: string };
-  guid: string;
-  isoDate: string;
-  link: string;
-  pubDate: string;
-  title: string;
-};
+export type RssFeedItem = z.infer<typeof RssFeedItemSchema>;

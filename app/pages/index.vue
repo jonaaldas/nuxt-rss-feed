@@ -11,13 +11,13 @@ const navigateToLogin = async () => {
   <div class="min-h-screen bg-background">
     <!-- Header -->
     <header class="border-b border-border/40">
-      <div class="container mx-auto px-6 py-4">
+      <div class="container mx-auto px-4 py-4 sm:px-6">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <Rss class="w-8 h-8 text-primary" />
-            <h1 class="text-2xl font-bold">📕 RSS Reader</h1>
+            <Rss class="hidden h-8 w-8 text-primary sm:block" />
+            <h1 class="text-lg font-bold sm:text-2xl">📕 RSS Reader</h1>
           </div>
-          <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2 sm:gap-4">
             <ThemeSwitcher />
             <Button v-if="!session" @click="navigateToLogin" variant="default">
               Sign In

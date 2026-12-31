@@ -1,6 +1,6 @@
 import { db } from '../../index';
 import {
-  RssColumns,
+  type RssColumns,
   rssFeed,
   rssFeedInsertSchema,
   rssFeedUpdateSchema,
