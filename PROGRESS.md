@@ -6,11 +6,23 @@ Jonathan wants a morning inbox on iPhone and iPad for RSS subscriptions and link
 
 ## iPhone and iPad
 
-Expo SDK 58 and React Native now replace the Capacitor wrapper. The TypeScript starter in `mobile/` displays “RSS Feed” and keeps the bundle ID `com.aldas.rssfeed`. The working reader, favorites and Google sign-in remain in Nuxt. The previous native Google bridge depended on Capacitor and was removed with it.
+Commit `bd62486` replaced the Capacitor wrapper and its native Google sign-in bridge with an Expo SDK 58 starter. The previous iOS implementation is available in Git at `bd62486^:ios/App/App`. Capacitor displayed the Nuxt interface. The feed list, article reader and favorites remain in `app/pages/dashboard/`, and web sign-in remains in `app/pages/login.vue`.
+
+The Expo app keeps the bundle ID `com.aldas.rssfeed`. A white screen with “RSS Feed” centered is the entire current UI in `mobile/App.tsx`. The native app has no sign-in, feed data or reader screens yet.
+
+TypeScript and Expo dependency checks passed. The iOS release build was installed and visually verified on the iPhone 18 Pro and iPad Pro 13-inch (M5) simulators running iOS 27.3. It runs without Metro. Physical devices remain untested.
+
+Both simulators initially showed a black screen because saved iOS scene sessions still referenced `SwiftUI.AppSceneDelegate` from the previous app. Backing up and moving only `KnownSceneSessions` out of each app’s saved state fixed startup. The original Expo configuration worked on both simulators. No scene delegate override was needed.
 
 From the repository root, run `bun install --cwd mobile` and then `bun run mobile` for Expo Go or `bun run ios:dev` for the simulator. To check the mobile build, run `bun run tsc --noEmit`, `bun run expo install --check` and `bun run expo export --platform ios` inside `mobile/`.
 
-Next, choose the API origin and sign-in flow, connect the native client to Better Auth and tRPC, then port the feed list, article reader and favorites. Verify session persistence and safe areas on both device sizes. The iOS bundle was exported locally. Device testing is still pending.
+Next, choose the API origin and sign-in flow, connect the native client to Better Auth and tRPC, then port the feed list, article reader and favorites. Verify session persistence and safe areas on both device sizes.
+
+## Local website
+
+The homepage at `http://localhost:9292` loaded and Get Started opened the login page. The Nuxt production build and all nine RSS tests passed. The protected feed endpoint returned HTTP 401 without a session, as expected.
+
+Google sign-in returned HTTP 500. This checkout has no local `.env`. Configure the development database, Better Auth and Google OAuth using the variable names in `CLAUDE.md`, then retry sign-in. Authenticated feeds and favorites remain unverified.
 
 ## How articles reach the reader
 
