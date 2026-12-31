@@ -6,7 +6,7 @@ import {
   saveFavorite,
   deleteFavorite,
 } from '../../database/queries/rss/favorites';
-import { RssFeedItem, RssFeedItemSchema } from '~~/types/rss';
+import { type RssFeedItem, RssFeedItemSchema } from '~~/types/rss';
 
 export const favoriteRouter = createTRPCRouter({
   getAll: protectedProcedure.query(async ({ ctx }) => {

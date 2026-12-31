@@ -8,7 +8,6 @@ import {
   updateAllFeeds,
 } from "../../database/queries/rss";
 import { del } from "../../lib/redis";
-import { RssFeedItem } from "~~/types/rss";
 
 export const rssRouter = createTRPCRouter({
   rss: protectedProcedure.query(async ({ ctx }) => {
@@ -28,7 +27,7 @@ export const rssRouter = createTRPCRouter({
         link: feed.link,
         feedUrl: feed.feedUrl,
         lastBuildDate: new Date(feed.lastBuildDate),
-        feedItems: feed.items as RssFeedItem[],
+        feedItems: feed.items,
         itemCount: feed.items.length,
       };
       const { data: rssFeed, error } = await saveRssFeed(
@@ -57,14 +56,16 @@ export const rssRouter = createTRPCRouter({
           link: feed.link,
           feedUrl: feed.feedUrl,
           lastBuildDate: new Date(feed.lastBuildDate),
-          feedItems: feed.items as RssFeedItem[],
+          feedItems: feed.items,
           itemCount: feed.items.length,
         };
         return data;
       }),
     );
-    // ctx.wait(updateAllFeeds(feeds, ctx.user.id));
-    updateAllFeeds(feeds, ctx.user.id);
+    const result = await updateAllFeeds(feeds, ctx.user.id);
+    if (!Array.isArray(result)) {
+      throw new Error('Could not save refreshed articles');
+    }
     return { data: true, error: null };
   }),
   delete: protectedProcedure

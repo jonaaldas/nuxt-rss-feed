@@ -24,7 +24,6 @@ const { mutate: refreshFeed, asyncStatus: refreshLoading } = useMutation({
     emit('refreshFeed', true);
   },
   onSuccess: (data) => {
-    emit('refreshFeed', false);
     toast('Feeds refreshed successfully');
   },
   onError: (error) => {
@@ -34,6 +33,7 @@ const { mutate: refreshFeed, asyncStatus: refreshLoading } = useMutation({
     });
   },
   onSettled: () => {
+    emit('refreshFeed', false);
     queryCache.invalidateQueries({
       key: ['saveRssFeed', session?.user?.id as string],
     });

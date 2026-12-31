@@ -1,7 +1,7 @@
 import { db } from '../../index';
 import { favoriteArticle, favoriteArticleInsertSchema } from '../../schema';
 import { and, eq } from 'drizzle-orm';
-import { RssFeedItem } from '~~/types/rss';
+import type { RssFeedItem } from '~~/types/rss';
 import { getFavorite, setFavorite, del } from '../../../lib/redis';
 import type { H3Event } from 'h3';
 

@@ -14,23 +14,15 @@ definePageMeta({
 const articleContent = computed(() => {
   if (!dashboardStore.selectedArticle) return null;
 
-  try {
-    const feedItem = dashboardStore.selectedArticle;
-    if (feedItem['content:encoded']) {
-      const sanitizedContent = DOMPurify.sanitize(
-        feedItem['content:encoded'] || '',
-      );
-      return sanitizedContent;
-    }
-    if (feedItem.content) {
-      const sanitizedContent = DOMPurify.sanitize(feedItem.content || '');
-      return sanitizedContent;
-    }
-    const sanitizedContent = DOMPurify.sanitize(feedItem.contentSnippet || '');
-    return sanitizedContent;
-  } catch (error) {
-    return null;
-  }
+  const item = dashboardStore.selectedArticle;
+  // Existing feed rows and favorites may still use the original encoded fields.
+  return DOMPurify.sanitize(
+    item['content:encoded'] ||
+      item.contentEncoded ||
+      item.content ||
+      item.contentSnippet ||
+      '',
+  );
 });
 
 // Watch route params and rssFeeds to select article when component mounts or data loads

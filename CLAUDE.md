@@ -59,8 +59,8 @@ bun run db:generate | db:push | db:migrate | db:studio   # drizzle-kit (uses DAT
 bun run db:migrate:prod                                  # uses NUXT_PRODUCTION_DATABASE_URL_MIGRATIONS
 ```
 
-- No test suite and no lint script. Formatting: Prettier (`.prettierrc`, single quotes, trailing commas).
-- Typecheck: `npx -y -p vue-tsc@3 -p typescript@5.9 vue-tsc --noEmit -p .nuxt/tsconfig.app.json` (run `npx nuxi prepare` first). There are 6 known errors in `server/` files.
+- Run `bun test` for RSS and Atom parsing. No lint script. Formatting: Prettier (`.prettierrc`, single quotes, trailing commas).
+- Typecheck: `npx -y -p vue-tsc@3 -p typescript@5.9 vue-tsc --noEmit -p .nuxt/tsconfig.app.json` (run `npx nuxi prepare` first).
 - **Keep `--no-fork`** in `dev`. With @nuxt/cli 3.29 on Node 26, the forked dev proxy strips all response headers (no `Content-Type`), so WebKit and browsers refuse the JS modules and the page is blank. `--no-fork` ignores `devServer.port`, so the port is passed explicitly.
 - The `&& docker compose up -d db` part of `dev` never runs (nuxt dev blocks), and `docker-compose.yml` is gitignored and not present on this Mac.
 
@@ -75,6 +75,7 @@ bun run db:migrate:prod                                  # uses NUXT_PRODUCTION_
 - In live-reload mode the WebView loads the dev server, so the page and `/api/*` share one origin. The Simulator shares the Mac's network, so `localhost` works. A physical device needs `--host` on the dev server and `CAP_LIVE_RELOAD_URL=http://<mac-lan-ip>:9292`.
 - **CapacitorHttp/CapacitorCookies are only for the bundled build** (`enabled: !liveReloadUrl` in `capacitor.config.ts`). In the bundled build they avoid CORS and third-party-cookie blocking between `capacitor://localhost` and the API. In live reload they break every absolute-URL GET ("Load failed"): their proxy can't intercept an `http://` server URL on iOS. Don't turn them on unconditionally.
 - `ios:dev` writes the dev `server.url` into `ios/App/App/capacitor.config.json`. Run `ios:build` before any release build.
+- Native Google Sign-In uses the Google iOS SDK and Better Auth ID tokens. See README.md for the ignored Google.local.xcconfig settings. Keep Capacitor bridge logging off to avoid exposing tokens.
 - better-auth trusts `capacitor://localhost` (`server/lib/auth.ts`).
 - **Xcode 27** (`/Applications/Xcode-27.3.0.app`) has no Simulator.app; it uses DeviceHub.app. If `cap run` fails with "No application knows how to open URL devices://…", register it once: `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Xcode-27.3.0.app/Contents/Applications/DeviceHub.app`
 - Simulators: iPhone 18 Pro, iPad Pro 13-inch (M5), etc. (iOS 27.3). Useful commands: `xcrun simctl list devices booted`, `xcrun simctl launch --terminate-running-process booted com.aldas.rssfeed`, `xcrun simctl io booted screenshot <file>.png`.
@@ -107,8 +108,6 @@ No `.env` exists on the home Mac yet, so the landing/login pages render locally 
 ## Open items (ask Jonathan, don't assume)
 
 - **Production API URL is not decided.** `rss.alde.dev` has no DNS record. `ios:build` still defaults to it, so pass `NUXT_PUBLIC_API_BASE_URL` explicitly once a URL is chosen.
-- **Native Google sign-in doesn't work.** Google blocks OAuth in embedded WebViews, and the callback lands on the website. Options: native Google Sign-In plugin + better-auth ID-token sign-in, a system-browser flow with a deep link back, or an email/password screen.
-- **Safe-area padding:** the header sits under the iPhone status bar.
 - Bundle ID (`com.aldas.rssfeed`), app name ("RSS Feed" vs "RSS Reader" vs "Plexo" on the login page), app icon and splash screen are still placeholders/undecided.
 - TestFlight comes later, via an App Store Connect API key + fastlane.
 - Branch `docs/real-readme` (a README rewrite) conflicts with `main`'s README (iOS sections) and still needs a manual merge.
