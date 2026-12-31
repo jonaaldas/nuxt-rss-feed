@@ -22,6 +22,8 @@ const config: CapacitorConfig = {
   appId: 'com.aldas.rssfeed',
   appName: 'RSS Feed',
   webDir: '.output/public',
+  // Native bridge logs can include sign-in tokens and session cookies.
+  loggingBehavior: 'none',
   ...(liveReloadUrl
     ? {
         server: {

@@ -1,60 +1,93 @@
 <script setup lang="ts">
-import { Button } from "@/components/ui/button";
-import { useAuthClient } from "@/lib/auth-client";
+import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Button } from '@/components/ui/button';
+import { useAuthClient } from '@/lib/auth-client';
 
 const authClient = useAuthClient();
-const email = ref("");
-const password = ref("");
+const authStore = useAuthStore();
+const pending = ref(false);
+const message = ref('');
+const googleLogin = registerPlugin<{ signIn(): Promise<{ idToken: string }> }>(
+  'GoogleLogin',
+);
 
 const signInWithGoogle = async () => {
-    try {
-        await authClient.signIn.social({
-            provider: "google",
-            callbackURL: "/dashboard/feed",
-        });
-    } catch (error) {
-        console.error(error);
+  if (pending.value) return;
+  pending.value = true;
+  message.value = '';
+  try {
+    const native = Capacitor.getPlatform() === 'ios';
+    const { error } = await authClient.signIn.social({
+      provider: 'google',
+      callbackURL: '/dashboard/feed',
+      ...(native
+        ? { idToken: { token: (await googleLogin.signIn()).idToken } }
+        : {}),
+    });
+    if (error) {
+      message.value = 'Google sign-in failed. Please try again.';
+      return;
     }
+    // Web OAuth redirects automatically. On iOS confirm the session cookie first.
+    if (native) {
+      await authStore.getSession();
+      if (!authStore.session) {
+        message.value = 'Could not load your session. Please sign in again.';
+        return;
+      }
+      await navigateTo('/dashboard/feed');
+    }
+  } catch (error) {
+    const code = (error as { code?: string })?.code;
+    if (code === 'CANCELED') return;
+    message.value =
+      code === 'NOT_CONFIGURED'
+        ? 'Google sign-in is not configured for this iOS build.'
+        : 'Unable to sign in. Check your connection and try again.';
+  } finally {
+    pending.value = false;
+  }
 };
 </script>
 
 <template>
-    <div class="flex flex-col items-center justify-center h-screen">
-        <div class="flex flex-col gap-6">
-            <div class="flex flex-col gap-6">
-                <div class="flex flex-col items-center justify-center">
-                    <h1 class="text-xl font-bold">Welcome to Plexo</h1>
-                    <span class="text-sm text-muted-foreground"
-                        >Login to your account</span
-                    >
-                </div>
-                <div class="grid gap-4">
-                    <Button
-                        variant="outline"
-                        class="w-full"
-                        @click="signInWithGoogle"
-                        type="button"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                        >
-                            <path
-                                d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
-                                fill="currentColor"
-                            />
-                        </svg>
-                        Continue with Google
-                    </Button>
-                </div>
-            </div>
-            <div
-                class="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary"
-            >
-                By clicking continue, you agree to our
-                <a href="#">Terms of Service</a> and
-                <a href="#">Privacy Policy</a>.
-            </div>
+  <div class="flex flex-col items-center justify-center min-h-dvh px-6 py-8">
+    <div class="flex w-full max-w-sm flex-col gap-6">
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-col items-center justify-center">
+          <h1 class="text-xl font-bold">Welcome to Plexo</h1>
+          <span class="text-sm text-muted-foreground"
+            >Login to your account</span
+          >
         </div>
+        <div class="grid gap-4">
+          <Button
+            variant="outline"
+            class="w-full min-h-11"
+            :disabled="pending"
+            :aria-busy="pending"
+            @click="signInWithGoogle"
+            type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <path
+                d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+                fill="currentColor" />
+            </svg>
+            {{ pending ? 'Signing in…' : 'Continue with Google' }}
+          </Button>
+          <p
+            v-if="message"
+            role="alert"
+            class="text-center text-sm text-destructive">
+            {{ message }}
+          </p>
+        </div>
+      </div>
+      <div
+        class="text-balance text-center text-xs text-muted-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">
+        By clicking continue, you agree to our
+        <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+      </div>
     </div>
+  </div>
 </template>

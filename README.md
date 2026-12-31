@@ -113,3 +113,27 @@ Troubleshooting:
   (Xcode 27 replaced Simulator.app with DeviceHub.app): register it once with
   `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Xcode*.app/Contents/Applications/DeviceHub.app`,
   or open DeviceHub once from Finder.
+
+### Google Sign-In on iPhone and iPad
+
+Create iOS and Web OAuth clients in the same Google Cloud project. Register
+the iOS client for the app's bundle ID (`com.aldas.rssfeed`). Follow
+[Google's setup guide](https://developers.google.com/identity/sign-in/ios/start-integrating)
+for the OAuth clients. Xcode already includes the SDK and callback scheme.
+
+Create the ignored file `ios/App/Google.local.xcconfig` with these two settings.
+
+```xcconfig
+GOOGLE_IOS_CLIENT_PREFIX = <iOS client ID without .apps.googleusercontent.com>
+GOOGLE_WEB_CLIENT_ID = <full Web client ID including .apps.googleusercontent.com>
+```
+
+Rebuild the native app after changing these values. The Web client ID must match
+the server's `NUXT_GOOGLE_CLIENT_ID`. Keep `NUXT_GOOGLE_CLIENT_SECRET` and
+`NUXT_BETTER_AUTH_SECRET` on the server. Local development also requires
+`DATABASE_URL_DEV` with the auth schema and `NUXT_BETTER_AUTH_URL` set to
+the dev server origin. Restart Nuxt after changing its environment.
+
+The iOS SDK returns an ID token to Better Auth. Verify that choosing an account
+opens the feed, reopening the app preserves the session, and Logout clears it.
+Canceling the Google prompt should leave the login button available for retry.

@@ -1,0 +1,4 @@
+// Override both values in Google.local.xcconfig. Never put a client secret here.
+GOOGLE_IOS_CLIENT_PREFIX = unconfigured
+GOOGLE_WEB_CLIENT_ID =
+#include? "Google.local.xcconfig"

@@ -1,3 +1,4 @@
+import GoogleSignIn
 import SwiftUI
 import Capacitor
 
@@ -9,6 +10,7 @@ struct CapacitorApp: App {
         WindowGroup {
             CapacitorView()
                 .onOpenURL { url in
+                    if GIDSignIn.sharedInstance.handle(url) { return }
                     SceneDelegateProxy.shared.handle(openURL: url)
                 }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
